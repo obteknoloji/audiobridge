@@ -1,0 +1,53 @@
+name: Build and Release AudioBridge
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+
+      - name: Compile AudioBridge.exe
+        shell: pwsh
+        run: |
+          & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" `
+            /nologo /platform:x64 /unsafe /optimize+ `
+            /out:AudioBridge.exe AudioBridge.cs
+
+      - name: Verify Binary & Generate SHA-256
+        shell: pwsh
+        run: |
+          .\AudioBridge.exe
+          $hash = (Get-FileHash .\AudioBridge.exe -Algorithm SHA256).Hash
+          "$hash  AudioBridge.exe" | Out-File -FilePath AudioBridge.exe.sha256 -Encoding ascii
+          Write-Host "SHA256: $hash"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioBridge-win-x64
+          path: |
+            AudioBridge.exe
+            AudioBridge.exe.sha256
+
+      - name: Create Draft Release & Upload Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            AudioBridge.exe AudioBridge.exe.sha256 `
+            --draft `
+            --title "${{ github.ref_name }}" `
+            --generate-notes

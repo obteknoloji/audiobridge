@@ -1,0 +1,6 @@
+*.exe
+*.pdb
+*.sha256
+.vs/
+bin/
+obj/
