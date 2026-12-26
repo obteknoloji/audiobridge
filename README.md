@@ -1,45 +1,46 @@
 # AudioBridge
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D4?style=flat-square&logo=windows)](https://www.microsoft.com/windows)
-[![Runtime](https://img.shields.io/badge/.NET%20Framework-4.x%20(Built--in)-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
-[![Audio API](https://img.shields.io/badge/Audio-WASAPI%20Loopback-00b894?style=flat-square)](#how-it-works)
-[![Dependencies](https://img.shields.io/badge/Dependencies-Zero%20External%20DLLs-success?style=flat-square)](#requirements)
-[![Origin](https://img.shields.io/badge/Built%20for-%C3%9C%20Toolbox-00d2d3?style=flat-square)](https://github.com/obteknoloji/u-toolbox)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
+[![Altyapı](https://img.shields.io/badge/.NET%20Framework-4.x%20(Yerleşik)-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![Ses API](https://img.shields.io/badge/Ses-WASAPI%20Loopback-00b894?style=flat-square)](#nasil-calisir)
+[![Bağımlılık](https://img.shields.io/badge/Ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-S%C4%B1f%C4%B1r%20Harici%20DLL-success?style=flat-square)](#gereksinimler)
+[![Kaynak](https://img.shields.io/badge/Geli%C5%9Ftirildi-%C3%9C%20Toolbox-00d2d3?style=flat-square)](https://github.com/obteknoloji/u-toolbox)
+[![Lisans: GPL v3](https://img.shields.io/badge/Lisans-GPLv3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
+[![English](https://img.shields.io/badge/Language-Read%20in%20English-e74c3c?style=flat-square)](README.en.md)
 
-**AudioBridge** is a lightweight, single-file C# CLI utility that clones Windows system audio in real time from the default playback device to one or more secondary output devices simultaneously using native **WASAPI Loopback** and **COM Interop** — with **zero external dependencies** and no third-party audio libraries (such as NAudio or VB-Cable).
+**AudioBridge**, Windows sistem sesini varsayılan çıkış aygıtından alıp aynı anda bir veya birden fazla ikincil ses çıkışına gerçek zamanlı olarak kopyalayan hafif, tek dosyalık bir C# komut satırı (CLI) aracıdır. Doğrudan yerel **WASAPI Loopback** ve **COM Interop** kullanır; NAudio veya sanal ses kablosu (VB-Cable) gibi **hiçbir harici bağımlılığa ihtiyaç duymaz**.
 
-Originally built as the dual/multi-audio engine for [**Ü Toolbox**](https://github.com/obteknoloji/u-toolbox), AudioBridge compiles directly with the built-in Windows C# compiler (`csc.exe`) into a tiny (~18 KB) standalone executable.
-
----
-
-## Key Features
-
-- **Zero External Dependencies:** Pure C# using direct Windows Core Audio COM interfaces (`IMMDeviceEnumerator`, `IAudioClient`, `IAudioCaptureClient`, `IAudioRenderClient`, `IAudioEndpointVolume`).
-- **Low-Latency Multi-Output Streaming:** Captures system output via `AUDCLNT_STREAMFLAGS_LOOPBACK` and streams it simultaneously to multiple headphones, speakers, HDMI/DisplayPort monitors, or USB audio interfaces.
-- **Hardware-Native Device Metadata:** Queries `PKEY_AudioEndpoint_FormFactor` and `PKEY_DeviceInterface_FriendlyName` directly from Windows so clients can categorize devices accurately without fragile name guessing.
-- **Independent Volume & Mute Control:** Adjusts hardware endpoint volume (`IAudioEndpointVolume`) or falls back to safe PCM gain scaling without quadratic double-attenuation.
-- **Live Interactive Control (`stdin`):** Change volume, mute state, or stop streaming on the fly from any parent process (Electron, Node.js, Python, PowerShell, etc.).
-- **Built-in Safety Guards:**
-  - **Feedback-loop prevention:** Automatically skips the default capture device if passed as a target.
-  - **Duplicate target filtering:** Uses a case-insensitive `HashSet` to prevent double streams to the same device.
-  - **Orphan-process protection:** Stops cleanly when `stdin` closes (e.g., if the parent app crashes or exits unexpectedly).
-  - **Format & buffer safety:** Handles both 32-bit float and 16-bit PCM audio formats with `GetBufferSize()` bounds checking and `volatile` thread-safe fields.
-- **Built-in Test Chime:** Plays a short 700 ms harmonic tone directly on any output device to verify routing.
+İlk olarak [**Ü Toolbox**](https://github.com/obteknoloji/u-toolbox) uygulamasının çoklu ses çıkışı motoru olarak geliştirilen AudioBridge, Windows'un yerleşik C# derleyicisi (`csc.exe`) ile yaklaşık **18 KB** boyutunda bağımsız bir `.exe` dosyasına derlenir.
 
 ---
 
-## Requirements
+## Öne Çıkan Özellikler
 
-- **OS:** Windows 10 or Windows 11 (x64)
-- **Runtime:** .NET Framework 4.x (pre-installed on Windows 10/11)
-- **Compiler (to build from source):** Built-in `csc.exe` (no Visual Studio installation required)
+- **Sıfır Harici Bağımlılık:** Doğrudan Windows Core Audio COM arayüzlerini (`IMMDeviceEnumerator`, `IAudioClient`, `IAudioCaptureClient`, `IAudioRenderClient`, `IAudioEndpointVolume`) kullanan saf C# mimarisi.
+- **Düşük Gecikmeli Çoklu Ses Yayını:** `AUDCLNT_STREAMFLAGS_LOOPBACK` ile sistem sesini yakalayıp kulaklık, hoparlör, HDMI/DisplayPort monitör veya USB ses aygıtlarına eşzamanlı aktarır.
+- **Donanım Tabanlı Cihaz Bilgisi:** `PKEY_AudioEndpoint_FormFactor` ve `PKEY_DeviceInterface_FriendlyName` özelliklerini doğrudan Windows'tan okuyarak cihazların doğru ikon/kategoriyle tanınmasını sağlar.
+- **Bağımsız Ses Seviyesi & Sessize Alma:** Donanım ses seviyesini (`IAudioEndpointVolume`) yönetir; desteklenmeyen cihazlarda güvenli PCM ölçeklendirmeye geçerek çift sönümleme (double-attenuation) sorununu önler.
+- **Canlı Etkileşimli Kontrol (`stdin`):** Electron, Node.js, Python veya PowerShell gibi üst uygulamalardan yayın sırasında ses seviyesini, sessize alma durumunu veya durdurma komutunu anlık iletebilirsiniz.
+- **Yerleşik Güvenlik Korumaları:**
+  - **Geri besleme (feedback) engeli:** Varsayılan yakalama aygıtı hedef olarak verilirse otomatik atlanır.
+  - **Mükerrer hedef filtresi:** Aynı cihaza çift akış açılmasını büyük/küçük harf duyarsız `HashSet` ile engeller.
+  - **Yetim süreç (orphan process) koruması:** `stdin` kapandığında (ör. üst uygulama çöktüğünde) arka planda takılı kalmadan temizce kapanır.
+  - **Format & buffer güvenliği:** Hem 32-bit float hem 16-bit PCM formatlarını `GetBufferSize()` sınır kontrolü ve `volatile` thread-safe alanlarla destekler.
+- **Yerleşik Test Sesi:** Herhangi bir çıkışta 700 ms uzunluğunda kısa bir test tonu çalarak bağlantıyı doğrulamanızı sağlar.
 
 ---
 
-## Build from Source
+## Gereksinimler
 
-Run the following command in PowerShell from the directory containing `AudioBridge.cs`:
+- **İşletim Sistemi:** Windows 10 veya Windows 11 (x64)
+- **Çalışma Zamanı:** .NET Framework 4.x (Windows 10/11'de yerleşik gelir)
+- **Derleyici (kaynak koddan derlemek için):** Yerleşik `csc.exe` (Visual Studio kurulumu gerekmez)
+
+---
+
+## Kaynak Koddan Derleme
+
+`AudioBridge.cs` dosyasının bulunduğu klasörde PowerShell açıp şu komutu çalıştırın:
 
 ```powershell
 & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" `
@@ -47,38 +48,38 @@ Run the following command in PowerShell from the directory containing `AudioBrid
   /out:AudioBridge.exe AudioBridge.cs
 ```
 
-### Compiler Flags Explained
+### Derleyici Parametreleri
 
-| Flag | Purpose |
+| Parametre | Açıklama |
 | :--- | :--- |
-| `/platform:x64` | Targets 64-bit Windows |
-| `/unsafe` | Enables fast pointer-based PCM sample scaling and test-tone synthesis |
-| `/optimize+` | Enables compiler optimizations for lower CPU overhead in the audio loop |
-| `/out:AudioBridge.exe` | Outputs the standalone executable |
+| `/platform:x64` | 64-bit Windows hedefler |
+| `/unsafe` | Hızlı işaretçi tabanlı PCM ses ölçekleme ve test tonu üretimini açar |
+| `/optimize+` | Ses döngüsünde düşük CPU tüketimi için derleyici optimizasyonlarını açar |
+| `/out:AudioBridge.exe` | Bağımsız çalıştırılabilir dosyayı oluşturur |
 
 ---
 
-## CLI Reference
+## CLI Kullanım Kılavuzu
 
 ```text
 AudioBridge.exe --list
-AudioBridge.exe --stream <target1> [target2 ...]
-AudioBridge.exe --set-volume <target> <0-100>
-AudioBridge.exe --set-mute <target> <0|1>
-AudioBridge.exe --chime <target>
+AudioBridge.exe --stream <hedef1> [hedef2 ...]
+AudioBridge.exe --set-volume <hedef> <0-100>
+AudioBridge.exe --set-mute <hedef> <0|1>
+AudioBridge.exe --chime <hedef>
 ```
 
-> `<target>` can be `"default"`, a Windows endpoint **Device ID** (recommended, e.g., `"{0.0.0.00000000}.{...}"`), or a case-insensitive device name/substring.
+> `<hedef>` olarak `"default"`, tam Windows **Aygıt ID'si** (otomasyon/yazılım için önerilen, ör. `"{0.0.0.00000000}.{...}"`) veya büyük/küçük harf duyarsız **cihaz adı / parça eşleşmesi** verilebilir.
 
-### 1. List Active Output Devices (`--list`)
+### 1. Aktif Ses Çıkış Aygıtlarını Listeleme (`--list`)
 
-Prints all active render endpoints as UTF-8 JSON:
+Aktif tüm çıkış aygıtlarını UTF-8 JSON olarak döndürür:
 
 ```powershell
 .\AudioBridge.exe --list
 ```
 
-**Example Output:**
+**Örnek Çıktı:**
 
 ```json
 [
@@ -103,62 +104,62 @@ Prints all active render endpoints as UTF-8 JSON:
 ]
 ```
 
-#### Common `formFactor` Values (`EndpointFormFactor`)
+#### Yaygın `formFactor` Değerleri (`EndpointFormFactor`)
 
-| Value | Windows Type | Typical Device |
+| Değer | Windows Türü | Tipik Cihaz |
 | :---: | :--- | :--- |
-| `1` | `Speakers` | Desktop speakers |
-| `2` | `LineLevel` | Line-out / AUX |
-| `3` | `Headphones` | Wired / BT headphones |
-| `4` | `Microphone` | Microphone monitoring / USB mic |
-| `5` | `Headset` | Gaming / USB / BT headset |
-| `6` | `Handset` | Handset / earbuds |
-| `7` | `UnknownDigitalPassthrough` | Digital passthrough |
-| `8` | `SPDIF` | Optical / digital output |
-| `9` | `DigitalAudioDisplayDevice` | HDMI / DisplayPort monitor or TV |
-| `10` | `UnknownFormFactor` | Unclassified / generic endpoint |
+| `1` | `Speakers` | Masaüstü hoparlör |
+| `2` | `LineLevel` | Hat çıkışı / AUX |
+| `3` | `Headphones` | Kablolu / Bluetooth kulaklık |
+| `4` | `Microphone` | Mikrofon dinleme / USB mikrofon |
+| `5` | `Headset` | Oyuncu / USB / BT kulaklık (mikrofonlu) |
+| `6` | `Handset` | El tipi / kulak içi |
+| `7` | `UnknownDigitalPassthrough` | Dijital geçiş |
+| `8` | `SPDIF` | Optik / dijital çıkış |
+| `9` | `DigitalAudioDisplayDevice` | HDMI / DisplayPort monitör veya TV |
+| `10` | `UnknownFormFactor` | Sınıflandırılmamış / genel çıkış |
 
 ---
 
-### 2. Multi-Output Live Streaming (`--stream`)
+### 2. Çoklu Ses Yayını Başlatma (`--stream`)
 
-Captures the system's **default playback device** in loopback mode and forwards audio to all specified target devices. You can pass **device names** (wrap multi-word names in quotes), partial substrings, or **exact Device IDs** (recommended for scripts/apps):
+Sistemin **varsayılan ses çıkış aygıtını** loopback modunda yakalar ve sesi belirtilen tüm hedef cihazlara aktarır. **Cihaz adı** (boşluk içeriyorsa tırnak içinde), kısmi isim veya **tam Aygıt ID'si** kullanabilirsiniz:
 
 ```powershell
-# By device name (quickest for manual use)
+# Cihaz adıyla (manuel kullanım için en pratik)
 .\AudioBridge.exe --stream "LG ULTRAGEAR"
 .\AudioBridge.exe --stream "LG ULTRAGEAR" "ASUS VG27A"
 
-# By exact Device ID (recommended for automation)
+# Tam Aygıt ID'si ile (script ve uygulamalar için en kesin)
 .\AudioBridge.exe --stream "{0.0.0.00000000}.{device-id-1}" "{0.0.0.00000000}.{device-id-2}"
 ```
 
-#### `stdout` Status Messages
+#### `stdout` Durum Mesajları
 
-| Message | Meaning |
+| Mesaj | Anlamı |
 | :--- | :--- |
-| `STATUS: RUNNING` | Capture and target renderers initialized; live streaming started |
-| `STATUS: STOPPED` | Streaming ended cleanly |
-| `WARN_INIT_TARGET: ...` | A specific target device failed, was duplicated, or matched the default capture device |
-| `FATAL_ERROR: ...` | Capture or all targets failed to initialize |
+| `STATUS: RUNNING` | Yakalama ve hedef çıkışlar hazır; canlı yayın başladı |
+| `STATUS: STOPPED` | Yayın temiz şekilde sonlandırıldı |
+| `WARN_INIT_TARGET: ...` | Belirli bir hedef açılamadı, mükerrerdi veya varsayılan cihazla eşleşti |
+| `FATAL_ERROR: ...` | Yakalama veya tüm hedefler başlatılamadı |
 
-#### Live `stdin` Commands (while `--stream` is running)
+#### Canlı `stdin` Komutları (`--stream` çalışırken)
 
-Send newline-terminated commands to `stdin`:
+Satır sonu (`\n`) ile ayrılmış komutlar gönderilebilir:
 
-| Command | Example | Description |
+| Komut | Örnek | Açıklama |
 | :--- | :--- | :--- |
-| `VOL <target> <0-100>` | `VOL default 75` or `VOL LG ULTRAGEAR 50` | Sets endpoint volume (0–100%) |
-| `MUTE <target> <0\|1>` | `MUTE {0.0.0...} 1` or `MUTE LG ULTRAGEAR 1` | Mutes (`1`) or unmutes (`0`) the device |
-| `STOP` / `QUIT` | `STOP` | Stops streaming and exits cleanly |
+| `VOL <hedef> <0-100>` | `VOL default 75` veya `VOL LG ULTRAGEAR 50` | Hedef ses seviyesini ayarlar (`0–100%`) |
+| `MUTE <hedef> <0\|1>` | `MUTE {0.0.0...} 1` veya `MUTE LG ULTRAGEAR 1` | Sessize alır (`1`) veya sesi açar (`0`) |
+| `STOP` / `QUIT` | `STOP` | Yayını durdurur ve temizce çıkar |
 
-> **Note:** In live `stdin` commands, do **not** put quotes around multi-word device names (write `VOL LG ULTRAGEAR 50`, not `VOL "LG ULTRAGEAR" 50`), because AudioBridge splits each line by the first and last space.
+> **Önemli Not:** Canlı `stdin` komutlarında boşluklu cihaz adlarını **tırnak içine almayın** (`VOL "LG ULTRAGEAR" 50` yerine `VOL LG ULTRAGEAR 50` yazın). AudioBridge her satırı ilk ve son boşluktan ayırır.
 
 ---
 
-### 3. Standalone Volume Control (`--set-volume`)
+### 3. Tekil Ses Seviyesi Ayarı (`--set-volume`)
 
-Works with `"default"`, a device name (quoted if it contains spaces), or a Device ID:
+`"default"`, cihaz adı (boşluk varsa tırnaklı) veya Aygıt ID'si ile çalışır:
 
 ```powershell
 .\AudioBridge.exe --set-volume default 60
@@ -166,59 +167,59 @@ Works with `"default"`, a device name (quoted if it contains spaces), or a Devic
 .\AudioBridge.exe --set-volume "{0.0.0.00000000}.{device-id-1}" 75
 ```
 
-Returns `OK_VOL` on success or `ERROR_VOL: <message>` on failure.
+Başarılıysa `OK_VOL`, hata varsa `ERROR_VOL: <mesaj>` döndürür.
 
 ---
 
-### 4. Standalone Mute Control (`--set-mute`)
+### 4. Tekil Sessize Alma / Açma (`--set-mute`)
 
-Works with `"default"`, a device name (quoted if it contains spaces), or a Device ID:
+`"default"`, cihaz adı (boşluk varsa tırnaklı) veya Aygıt ID'si ile çalışır:
 
 ```powershell
-.\AudioBridge.exe --set-mute default 1             # Mute default
-.\AudioBridge.exe --set-mute "LG ULTRAGEAR" 1      # Mute by name
-.\AudioBridge.exe --set-mute "LG ULTRAGEAR" 0      # Unmute by name
+.\AudioBridge.exe --set-mute default 1             # Varsayılanı sessize al
+.\AudioBridge.exe --set-mute "LG ULTRAGEAR" 1      # İsimle sessize al
+.\AudioBridge.exe --set-mute "LG ULTRAGEAR" 0      # İsimle sesi aç
 ```
 
-Returns `OK_MUTE` on success or `ERROR_MUTE: <message>` on failure.
+Başarılıysa `OK_MUTE`, hata varsa `ERROR_MUTE: <mesaj>` döndürür.
 
 ---
 
-### 5. Play Test Tone (`--chime`)
+### 5. Test Sesi Çalma (`--chime`)
 
-Plays a 700 ms three-note chime directly on the target output device (accepts `"default"`, device name, or Device ID):
+Hedef ses çıkışında 700 ms uzunluğunda üç notalı kısa bir test tonu çalar (`"default"`, cihaz adı veya Aygıt ID'si desteklenir):
 
 ```powershell
 .\AudioBridge.exe --chime "LG ULTRAGEAR"
 .\AudioBridge.exe --chime "{0.0.0.00000000}.{device-id-1}"
 ```
 
-Returns `CHIME_OK` on success or `ERROR: <message>` on failure.
+Başarılıysa `CHIME_OK`, hata varsa `ERROR: <mesaj>` döndürür.
 
 ---
 
-## How It Works
+## Nasıl Çalışır?
 
-1. **Device Enumeration:** Instantiates `MMDeviceEnumerator` (`BCDE0395-E52F-467C-8E3D-C4579291692E`) and reads active render endpoints (`eRender`, `DEVICE_STATE_ACTIVE`) along with their `IPropertyStore` metadata (`FriendlyName`, `FormFactor`, and `DeviceInterface_FriendlyName`).
-2. **Loopback Capture:** Activates `IAudioClient` on the default output device with `AUDCLNT_STREAMFLAGS_LOOPBACK` and obtains `IAudioCaptureClient`.
-3. **Shared-Mode Renderers:** Initializes each target output device using `AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY` (falling back to plain shared mode if needed) so Windows handles sample-rate/channel conversion automatically.
-4. **Copy & Control Loop:** Reads captured packets every ~5 ms, skips silent buffers via `AUDCLNT_BUFFERFLAGS_SILENT`, copies audio directly with `RtlMoveMemory` (`CopyMemory`) when hardware volume is active, and applies PCM scaling only when endpoint volume control is unavailable.
+1. **Aygıt Listeleme:** `MMDeviceEnumerator` (`BCDE0395-E52F-467C-8E3D-C4579291692E`) başlatılır ve aktif çıkışların (`eRender`, `DEVICE_STATE_ACTIVE`) `IPropertyStore` meta verileri (`FriendlyName`, `FormFactor`, `DeviceInterface_FriendlyName`) okunur.
+2. **Loopback Yakalama:** Varsayılan çıkış aygıtında `IAudioClient` `AUDCLNT_STREAMFLAGS_LOOPBACK` bayrağıyla açılır ve `IAudioCaptureClient` alınır.
+3. **Paylaşımlı Mod (Shared-Mode) Çıkışlar:** Her hedef cihaz `AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY` ile başlatılır (gerekirse standart shared mode'a düşer); böylece örnekleme hızı ve kanal dönüşümlerini Windows otomatik yönetir.
+4. **Kopyalama & Kontrol Döngüsü:** Yakalanan paketler yaklaşık 5 ms aralıklarla okunur, sessiz paketler `AUDCLNT_BUFFERFLAGS_SILENT` ile atlanır, donanım ses kontrolü aktifken veri doğrudan `RtlMoveMemory` (`CopyMemory`) ile kopyalanır.
 
 ---
 
-## Node.js / Electron Integration Example
+## Node.js / Electron Entegrasyon Örneği
 
 ```javascript
 const { spawn, execFile } = require('child_process');
 
-// List devices
+// Aygıtları listele
 execFile('AudioBridge.exe', ['--list'], { windowsHide: true, encoding: 'utf8' }, (err, stdout) => {
   if (err) throw err;
   const devices = JSON.parse(stdout);
   console.log(devices);
 });
 
-// Start live dual-audio stream
+// Canlı çoklu ses yayını başlat
 const bridge = spawn('AudioBridge.exe', ['--stream', targetId1, targetId2], {
   windowsHide: true
 });
@@ -226,30 +227,30 @@ const bridge = spawn('AudioBridge.exe', ['--stream', targetId1, targetId2], {
 bridge.stdout.on('data', (chunk) => {
   const line = chunk.toString().trim();
   if (line === 'STATUS: RUNNING') {
-    console.log('Audio mirroring active!');
-    // Adjust volume live
+    console.log('Eşzamanlı ses yayını aktif!');
+    // Sesi canlı ayarla
     bridge.stdin.write(`VOL ${targetId1} 80\n`);
   }
 });
 
-// Stop gracefully
+// Temizce durdur
 // bridge.stdin.write('STOP\n');
 ```
 
 ---
 
-## Known Limitations
+## Bilinen Sınırlamalar
 
-- **Clock Drift (Long Sessions):** Different hardware clocks (e.g., USB headset + HDMI monitor) may gradually drift over many hours without a software resampler; Windows buffers recover automatically without crashing.
-- **Hot-Unplugging:** If the default playback device is disconnected or switched while streaming, restart the stream to bind to the new default device.
+- **Saat Kayması (Uzun Oturumlar):** Farklı donanım saatlerine sahip cihazlar (ör. USB kulaklık + HDMI monitör) saatlerce kesintisiz çalışırsa yazılımsal resampler olmadığı için hafif zaman kayması oluşabilir; Windows buffer'ları çökmeden kendini toparlar.
+- **Yayın Ortasında Cihaz Sökme:** Aktif yayın sırasında varsayılan çıkış aygıtı çıkarılır veya değiştirilirse yeni cihaza bağlanmak için yayının yeniden başlatılması gerekir.
 
 ---
 
-## Origin & License
+## Kaynak & Lisans
 
-AudioBridge was originally created for [**Ü Toolbox**](https://github.com/obteknoloji/u-toolbox) — an open-source Windows 11 optimization & utility suite.
+AudioBridge, açık kaynaklı Windows 11 optimizasyon ve araç paketi olan [**Ü Toolbox**](https://github.com/obteknoloji/u-toolbox) için geliştirilmiştir.
 
-This project is licensed under the [**GNU General Public License v3.0 (GPLv3)**](LICENSE) ([full text](https://www.gnu.org/licenses/gpl-3.0)).
+Bu proje [**GNU General Public License v3.0 (GPLv3)**](LICENSE) ([tam metin](https://www.gnu.org/licenses/gpl-3.0)) altında lisanslanmıştır.
 
-- You are free to **use, study, modify, and contribute** to AudioBridge via Pull Requests.
-- Any derivative work or software incorporating any part of AudioBridge **must also be released as open source under GPLv3** (closed-source/proprietary redistribution is not permitted).
+- AudioBridge'i **kullanmakta, incelemekte, değiştirmekte ve Pull Request ile katkıda bulunmakta** özgürsünüz.
+- AudioBridge'in tamamını veya bir parçasını içeren her türev çalışma / yazılım **GPLv3 altında açık kaynak olarak yayınlanmak zorundadır** (kapalı kaynaklı/ticari dağıtıma izin verilmez).
